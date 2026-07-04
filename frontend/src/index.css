@@ -1,0 +1,94 @@
+/* ====================================================================
+   Design tokens
+   ==================================================================== */
+:root {
+  /* Surfaces */
+  --bg: #11151a;
+  --bg-raised: #161b22;
+  --bg-card: #181d24;
+  --bg-card-hover: #1d232b;
+  --border: #262d38;
+  --border-soft: #1e242d;
+
+  /* Text */
+  --text-primary: #e7eaee;
+  --text-secondary: #9aa4b2;
+  --text-muted: #5c6573;
+
+  /* Accents */
+  --amber: #e8a33d;
+  --amber-dim: #8a6228;
+  --amber-glow: rgba(232, 163, 61, 0.14);
+  --teal: #5fb89c;
+  --teal-dim: #2f5c4d;
+  --teal-glow: rgba(95, 184, 156, 0.14);
+  --red: #d96464;
+  --red-glow: rgba(217, 100, 100, 0.14);
+
+  /* Type */
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+a {
+  color: var(--amber);
+}
+
+button {
+  font-family: inherit;
+}
+
+::selection {
+  background: var(--amber-glow);
+}
+
+/* Scrollbar (webkit) -- quiet, not default-grey */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}

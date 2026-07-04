@@ -1,0 +1,12 @@
+{
+  "name": "offline-ai-assistant-report",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Report generator that builds the final Word document from real benchmark results.",
+  "scripts": {
+    "build": "node build_report.js"
+  },
+  "dependencies": {
+    "docx": "^9.0.0"
+  }
+}

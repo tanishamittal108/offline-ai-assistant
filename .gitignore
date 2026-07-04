@@ -1,0 +1,11 @@
+﻿__pycache__/
+*.pyc
+*.pyo
+node_modules/
+frontend/node_modules/
+report/node_modules/
+frontend/dist/
+chroma_db/
+results/
+*.log
+.env

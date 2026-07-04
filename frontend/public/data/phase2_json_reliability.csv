@@ -1,0 +1,195 @@
+model,task_id,schema,trial,success,attempts,error
+llama3.2:3b,summary_ai_safety,TaskSummary,0,True,2,
+llama3.2:3b,summary_ai_safety,TaskSummary,1,False,2,No JSON object could be located in the model output.
+llama3.2:3b,summary_ai_safety,TaskSummary,2,False,2,No JSON object could be located in the model output.
+llama3.2:3b,summary_ai_safety,TaskSummary,3,False,2,No JSON object could be located in the model output.
+llama3.2:3b,summary_ai_safety,TaskSummary,4,False,2,No JSON object could be located in the model output.
+llama3.2:3b,summary_distributed_systems,TaskSummary,0,True,2,
+llama3.2:3b,summary_distributed_systems,TaskSummary,1,True,1,
+llama3.2:3b,summary_distributed_systems,TaskSummary,2,True,1,
+llama3.2:3b,summary_distributed_systems,TaskSummary,3,True,1,
+llama3.2:3b,summary_distributed_systems,TaskSummary,4,True,1,
+llama3.2:3b,sentiment_review_positive,SentimentResult,0,True,1,
+llama3.2:3b,sentiment_review_positive,SentimentResult,1,True,1,
+llama3.2:3b,sentiment_review_positive,SentimentResult,2,True,1,
+llama3.2:3b,sentiment_review_positive,SentimentResult,3,True,1,
+llama3.2:3b,sentiment_review_positive,SentimentResult,4,True,1,
+llama3.2:3b,sentiment_review_negative,SentimentResult,0,True,1,
+llama3.2:3b,sentiment_review_negative,SentimentResult,1,True,1,
+llama3.2:3b,sentiment_review_negative,SentimentResult,2,True,1,
+llama3.2:3b,sentiment_review_negative,SentimentResult,3,True,1,
+llama3.2:3b,sentiment_review_negative,SentimentResult,4,True,1,
+llama3.2:3b,code_review_buggy,CodeReviewResult,0,False,2,"Pydantic validation failed: 3 validation errors for CodeReviewResult
+has_bugs
+  Field required [type=missing, input_value={'description': 'A third ...sult', 'type': 'object'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+issues_found
+  Field required [type=missing, input_value={'description': 'A third ...sult', 'type': 'object'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+summary
+  Field required [type=missing, input_value={'description': 'A third ...sult', 'type': 'object'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+llama3.2:3b,code_review_buggy,CodeReviewResult,1,False,2,"Pydantic validation failed: 3 validation errors for CodeReviewResult
+has_bugs
+  Field required [type=missing, input_value={'description': 'A third ...sult', 'type': 'object'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+issues_found
+  Field required [type=missing, input_value={'description': 'A third ...sult', 'type': 'object'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+summary
+  Field required [type=missing, input_value={'description': 'A third ...sult', 'type': 'object'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+llama3.2:3b,code_review_buggy,CodeReviewResult,2,False,2,"Pydantic validation failed: 3 validation errors for CodeReviewResult
+has_bugs
+  Field required [type=missing, input_value={'description': 'A third ...sult', 'type': 'object'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+issues_found
+  Field required [type=missing, input_value={'description': 'A third ...sult', 'type': 'object'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+summary
+  Field required [type=missing, input_value={'description': 'A third ...sult', 'type': 'object'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+llama3.2:3b,code_review_buggy,CodeReviewResult,3,False,2,"Pydantic validation failed: 3 validation errors for CodeReviewResult
+has_bugs
+  Field required [type=missing, input_value={'description': 'A third ...sult', 'type': 'object'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+issues_found
+  Field required [type=missing, input_value={'description': 'A third ...sult', 'type': 'object'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+summary
+  Field required [type=missing, input_value={'description': 'A third ...sult', 'type': 'object'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+llama3.2:3b,code_review_buggy,CodeReviewResult,4,False,2,"Pydantic validation failed: 3 validation errors for CodeReviewResult
+has_bugs
+  Field required [type=missing, input_value={'description': 'A third ...sult', 'type': 'object'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+issues_found
+  Field required [type=missing, input_value={'description': 'A third ...sult', 'type': 'object'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+summary
+  Field required [type=missing, input_value={'description': 'A third ...sult', 'type': 'object'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+phi4-mini,summary_ai_safety,TaskSummary,0,True,1,
+phi4-mini,summary_ai_safety,TaskSummary,1,True,1,
+phi4-mini,summary_ai_safety,TaskSummary,2,True,1,
+phi4-mini,summary_ai_safety,TaskSummary,3,True,1,
+phi4-mini,summary_ai_safety,TaskSummary,4,False,2,"Pydantic validation failed: 3 validation errors for TaskSummary
+task
+  Field required [type=missing, input_value={'title': 'TaskSummary', ..., 'required': ['task']}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+summary
+  Field required [type=missing, input_value={'title': 'TaskSummary', ..., 'required': ['task']}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+confidence
+  Field required [type=missing, input_value={'title': 'TaskSummary', ..., 'required': ['task']}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+phi4-mini,summary_distributed_systems,TaskSummary,0,True,1,
+phi4-mini,summary_distributed_systems,TaskSummary,1,True,1,
+phi4-mini,summary_distributed_systems,TaskSummary,2,True,1,
+phi4-mini,summary_distributed_systems,TaskSummary,3,True,1,
+phi4-mini,summary_distributed_systems,TaskSummary,4,True,1,
+phi4-mini,sentiment_review_positive,SentimentResult,0,False,2,"Pydantic validation failed: 3 validation errors for SentimentResult
+text_excerpt
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+sentiment
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+confidence
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+phi4-mini,sentiment_review_positive,SentimentResult,1,False,2,"Pydantic validation failed: 3 validation errors for SentimentResult
+text_excerpt
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+sentiment
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+confidence
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+phi4-mini,sentiment_review_positive,SentimentResult,2,False,2,"Pydantic validation failed: 3 validation errors for SentimentResult
+text_excerpt
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+sentiment
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+confidence
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+phi4-mini,sentiment_review_positive,SentimentResult,3,False,2,"Pydantic validation failed: 3 validation errors for SentimentResult
+text_excerpt
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+sentiment
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+confidence
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+phi4-mini,sentiment_review_positive,SentimentResult,4,False,2,"Pydantic validation failed: 3 validation errors for SentimentResult
+text_excerpt
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+sentiment
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+confidence
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+phi4-mini,sentiment_review_negative,SentimentResult,0,False,2,"Pydantic validation failed: 3 validation errors for SentimentResult
+text_excerpt
+  Field required [type=missing, input_value={'title': 'SentimentResul...ve', 'Confidence': 1.0}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+sentiment
+  Field required [type=missing, input_value={'title': 'SentimentResul...ve', 'Confidence': 1.0}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+confidence
+  Field required [type=missing, input_value={'title': 'SentimentResul...ve', 'Confidence': 1.0}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+phi4-mini,sentiment_review_negative,SentimentResult,1,False,2,"Pydantic validation failed: 3 validation errors for SentimentResult
+text_excerpt
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+sentiment
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+confidence
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+phi4-mini,sentiment_review_negative,SentimentResult,2,False,2,"Pydantic validation failed: 3 validation errors for SentimentResult
+text_excerpt
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+sentiment
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+confidence
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+phi4-mini,sentiment_review_negative,SentimentResult,3,False,2,"Pydantic validation failed: 3 validation errors for SentimentResult
+text_excerpt
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+sentiment
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+confidence
+  Field required [type=missing, input_value={'title': 'SentimentResul...ntiment', 'confidence']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+phi4-mini,sentiment_review_negative,SentimentResult,4,False,2,"Pydantic validation failed: 3 validation errors for SentimentResult
+text_excerpt
+  Field required [type=missing, input_value={'title': 'SentimentResul...ve', 'Confidence': 1.0}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+sentiment
+  Field required [type=missing, input_value={'title': 'SentimentResul...ve', 'Confidence': 1.0}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+confidence
+  Field required [type=missing, input_value={'title': 'SentimentResul...ve', 'Confidence': 1.0}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+phi4-mini,code_review_buggy,CodeReviewResult,0,True,1,
+phi4-mini,code_review_buggy,CodeReviewResult,1,True,1,
+phi4-mini,code_review_buggy,CodeReviewResult,2,True,1,
+phi4-mini,code_review_buggy,CodeReviewResult,3,True,1,
+phi4-mini,code_review_buggy,CodeReviewResult,4,True,1,
