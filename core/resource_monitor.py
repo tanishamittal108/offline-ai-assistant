@@ -1,22 +1,3 @@
-"""
-core/resource_monitor.py
-=========================
-Lightweight background sampler for system resource usage during a
-single inference call. Used by every benchmark script so that RAM,
-CPU, and GPU numbers are measured DURING generation, not before/after.
-
-Design notes:
-  - Runs in a daemon thread that samples every `interval` seconds.
-  - Tracks peak RAM (resident set size of the Ollama server process,
-    falling back to system-wide RAM if the process can't be found --
-    e.g. if Ollama is running as a separate service/container).
-  - Tracks average CPU% across the sampling window.
-  - Tracks GPU memory + utilization via NVIDIA's pynvml if available.
-    On machines without an NVIDIA GPU (or without pynvml installed),
-    GPU fields simply stay None -- the rest of the pipeline tolerates
-    this gracefully, it does not crash.
-"""
-
 from __future__ import annotations
 
 import threading
@@ -34,11 +15,6 @@ except ImportError:
 
 
 def find_ollama_process() -> Optional[psutil.Process]:
-    """
-    Best-effort lookup of the running `ollama` server process, so we can
-    report its specific RAM/CPU usage rather than whole-system numbers.
-    Returns None if it can't be found (monitor falls back to system-wide).
-    """
     for proc in psutil.process_iter(["pid", "name"]):
         try:
             name = (proc.info.get("name") or "").lower()
@@ -56,19 +32,11 @@ class ResourceSample:
     peak_gpu_mem_mb: Optional[float] = None
     avg_gpu_util_percent: Optional[float] = None
     sample_count: int = 0
-    _cpu_readings: list = field(default_factory=list, repr=False)
-    _gpu_util_readings: list = field(default_factory=list, repr=False)
+    _cpu_readings: list[float] = field(default_factory=list, repr=False)
+    _gpu_util_readings: list[float] = field(default_factory=list, repr=False)
 
 
 class ResourceMonitor:
-    """
-    Usage:
-        monitor = ResourceMonitor()
-        monitor.start()
-        ... run inference ...
-        result = monitor.stop()   # -> ResourceSample
-    """
-
     def __init__(self, interval: float = 0.2):
         self.interval = interval
         self._stop_event = threading.Event()
@@ -85,8 +53,6 @@ class ResourceMonitor:
 
     def _poll_loop(self):
         proc = find_ollama_process()
-        # Prime cpu_percent() once; the first call after process discovery
-        # always returns 0.0 by design of psutil's interval-less mode.
         if proc:
             try:
                 proc.cpu_percent(interval=None)
@@ -94,7 +60,6 @@ class ResourceMonitor:
                 proc = None
 
         while not self._stop_event.is_set():
-            # --- RAM + CPU ---
             try:
                 if proc and proc.is_running():
                     mem_mb = proc.memory_info().rss / (1024 * 1024)
@@ -111,16 +76,17 @@ class ResourceMonitor:
             self._sample.peak_ram_mb = max(self._sample.peak_ram_mb, mem_mb)
             self._sample._cpu_readings.append(cpu_pct)
 
-            # --- GPU (NVIDIA only) ---
             if self._gpu_handle is not None:
                 try:
                     mem_info = pynvml.nvmlDeviceGetMemoryInfo(self._gpu_handle)
                     util_info = pynvml.nvmlDeviceGetUtilizationRates(self._gpu_handle)
                     gpu_mem_mb = mem_info.used / (1024 * 1024)
+
                     if self._sample.peak_gpu_mem_mb is None:
                         self._sample.peak_gpu_mem_mb = gpu_mem_mb
                     else:
                         self._sample.peak_gpu_mem_mb = max(self._sample.peak_gpu_mem_mb, gpu_mem_mb)
+
                     self._sample._gpu_util_readings.append(util_info.gpu)
                 except Exception:
                     pass
@@ -131,7 +97,6 @@ class ResourceMonitor:
     def start(self):
         self._stop_event.clear()
         self._sample = ResourceSample()
-        # Re-acquire GPU handle defensively in case of long-lived monitors
         self._thread = threading.Thread(target=self._poll_loop, daemon=True)
         self._thread.start()
 
@@ -141,11 +106,16 @@ class ResourceMonitor:
             self._thread.join(timeout=5)
 
         readings = self._sample._cpu_readings
-        self._sample.avg_cpu_percent = sum(readings) / len(readings) if readings else 0.0
+        if readings:
+            self._sample.avg_cpu_percent = round(sum(readings) / len(readings), 2)
 
         gpu_readings = self._sample._gpu_util_readings
         if gpu_readings:
-            self._sample.avg_gpu_util_percent = sum(gpu_readings) / len(gpu_readings)
+            self._sample.avg_gpu_util_percent = round(sum(gpu_readings) / len(gpu_readings), 2)
+
+        self._sample.peak_ram_mb = round(self._sample.peak_ram_mb, 2)
+        if self._sample.peak_gpu_mem_mb is not None:
+            self._sample.peak_gpu_mem_mb = round(self._sample.peak_gpu_mem_mb, 2)
 
         return self._sample
 

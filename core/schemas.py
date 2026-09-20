@@ -1,72 +1,53 @@
-"""
-core/schemas.py
-================
-Pydantic models shared across the project:
-
-  - TaskSummary: the example structured-output schema from the project
-    spec ({"task": str, "summary": str, "confidence": float}).
-  - Additional example schemas to demonstrate the engine works beyond
-    one toy case (useful to show breadth in interviews / demos).
-  - BenchmarkRecord: the schema benchmark scripts write to disk, so
-    every CSV/JSON result file has a consistent, typed shape that the
-    chart generator and report generator can both rely on.
-"""
-
 from __future__ import annotations
-
-from typing import Optional
+from typing import Optional, List, Dict, Any, Literal
 from pydantic import BaseModel, Field, field_validator
 
 
 class TaskSummary(BaseModel):
-    """The exact schema requested in the project spec."""
-    task: str = Field(..., description="Short name of the task being performed")
-    summary: str = Field(..., description="A concise natural-language summary")
-    confidence: float = Field(..., ge=0.0, le=1.0, description="Model's self-reported confidence, 0-1")
-
-    @field_validator("confidence")
-    @classmethod
-    def confidence_in_range(cls, v: float) -> float:
-        if not (0.0 <= v <= 1.0):
-            raise ValueError("confidence must be between 0.0 and 1.0")
-        return v
+    task: str
+    summary: str
+    confidence: float = Field(..., ge=0.0, le=1.0)
 
 
 class SentimentResult(BaseModel):
-    """A second example schema, used in benchmarks/model_comparison.py
-    to prove the JSON-reliability harness generalizes beyond one schema."""
-    text_excerpt: str = Field(..., description="Short excerpt of the text being analyzed")
-    sentiment: str = Field(..., description="One of: positive, negative, neutral")
+    text_excerpt: str
+    sentiment: Literal["positive", "negative", "neutral"]
     confidence: float = Field(..., ge=0.0, le=1.0)
 
-    @field_validator("sentiment")
+    @field_validator("sentiment", mode="before")
     @classmethod
-    def sentiment_must_be_valid(cls, v: str) -> str:
-        allowed = {"positive", "negative", "neutral"}
-        if v.lower() not in allowed:
-            raise ValueError(f"sentiment must be one of {allowed}, got '{v}'")
-        return v.lower()
+    def clean_sentiment(cls, v: Any) -> str:
+        if isinstance(v, str):
+            return v.strip().lower()
+        return v
 
 
 class CodeReviewResult(BaseModel):
-    """A third example schema used for the coding-category prompts in
-    the model comparison study."""
     has_bugs: bool
-    issues_found: int = Field(..., ge=0)
+    issues_found: int = Field(default=0, ge=0)
     summary: str
 
 
+class QueryRequest(BaseModel):
+    prompt: str = Field(..., min_length=1)
+    use_rag: bool = False
+    temperature: float = Field(default=0.7, ge=0.0, le=2.0)
+    max_tokens: int = 512
+
+
+class QueryResponse(BaseModel):
+    answer: str
+    sources: List[str] = []
+    tokens_per_second: float = 0.0
+    latency: float = 0.0
+    resources: Dict[str, Any] = {}
+
+
 class BenchmarkRecord(BaseModel):
-    """
-    One row of benchmark data. Every benchmark script in this project
-    appends rows of this exact shape to its output CSV, so
-    charts/generate_charts.py and report/build_report.py can consume
-    any of them without per-script custom parsing.
-    """
     model: str
     prompt_id: str
-    category: str  # reasoning | coding | summarization | json | knowledge
-    temperature: float
+    category: str
+    temperature: float = 0.7
     ttft_seconds: Optional[float] = None
     total_seconds: float
     tokens_per_second: Optional[float] = None
@@ -76,6 +57,6 @@ class BenchmarkRecord(BaseModel):
     avg_cpu_percent: Optional[float] = None
     peak_gpu_mem_mb: Optional[float] = None
     avg_gpu_util_percent: Optional[float] = None
-    json_valid: Optional[bool] = None  # only set for structured-output prompts
+    json_valid: Optional[bool] = None
     success: bool = True
     error: Optional[str] = None
