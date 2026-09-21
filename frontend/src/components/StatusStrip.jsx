@@ -1,11 +1,3 @@
-// src/components/StatusStrip.jsx
-// =================================
-// The page's signature element. This project's real differentiator is
-// hardware-awareness (the Mistral 7B / 4GB VRAM story documented in the
-// report), so the status strip foregrounds connection + model state
-// rather than hiding it behind a settings page -- it's always visible,
-// always live, and never decorative.
-
 import { useEffect, useState } from "react";
 import { checkHealth, listModels } from "../lib/api";
 
@@ -19,10 +11,10 @@ export default function StatusStrip() {
   async function poll() {
     try {
       const health = await checkHealth();
-      if (health.ollama_reachable) {
+      if (health?.ollama_reachable) {
         setStatus("online");
         const m = await listModels();
-        setModels(m.models || []);
+        setModels(m?.models || []);
       } else {
         setStatus("offline");
         setModels([]);
@@ -30,26 +22,27 @@ export default function StatusStrip() {
     } catch {
       setStatus("offline");
       setModels([]);
+    } finally {
+      setLastChecked(new Date());
     }
-    setLastChecked(new Date());
   }
 
   useEffect(() => {
     poll();
-    const id = setInterval(poll, POLL_INTERVAL_MS);
-    return () => clearInterval(id);
+    const intervalId = setInterval(poll, POLL_INTERVAL_MS);
+    return () => clearInterval(intervalId);
   }, []);
 
   return (
     <div className="status-strip">
       <div className="status-strip__brand">
         <span className="status-strip__dot" data-state={status} aria-hidden="true" />
-        <span className="status-strip__name">offline-ai-assistant</span>
+        <span className="status-strip__name">Offline AI Assistant</span>
       </div>
 
       <div className="status-strip__mid">
         <span className="status-strip__label">
-          {status === "checking" && "connecting to local Ollama server..."}
+          {status === "checking" && "Connecting to local Ollama server..."}
           {status === "online" && `${models.length} model${models.length === 1 ? "" : "s"} available`}
           {status === "offline" && "Ollama not reachable on localhost:11434"}
         </span>
@@ -65,12 +58,12 @@ export default function StatusStrip() {
       </div>
 
       <div className="status-strip__meta">
-        <span className="status-strip__hw-note" title="This deployment's test hardware has 4GB VRAM; Mistral 7B is excluded from full benchmarking for that reason -- see the dashboard tab.">
-          4GB VRAM test rig
+        <span className="status-strip__hw-note" title="Local Ollama runtime (100% offline inference)">
+          Local Inference Rig
         </span>
         {lastChecked && (
           <span className="status-strip__time">
-            checked {lastChecked.toLocaleTimeString()}
+            Checked {lastChecked.toLocaleTimeString()}
           </span>
         )}
       </div>

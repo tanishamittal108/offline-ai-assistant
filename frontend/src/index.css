@@ -1,6 +1,3 @@
-/* ====================================================================
-   Design tokens
-   ==================================================================== */
 :root {
   /* Surfaces */
   --bg: #11151a;
@@ -25,10 +22,9 @@
   --red: #d96464;
   --red-glow: rgba(217, 100, 100, 0.14);
 
-  /* Type */
+  /* Typography & Radius */
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --font-sans: "Inter", system-ui, sans-serif;
-
   --radius: 10px;
   --radius-sm: 6px;
 }
@@ -53,6 +49,11 @@ body {
 
 a {
   color: var(--amber);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
 }
 
 button {
@@ -63,18 +64,21 @@ button {
   background: var(--amber-glow);
 }
 
-/* Scrollbar (webkit) -- quiet, not default-grey */
+/* Custom Webkit Scrollbars */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
   background: var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
 }

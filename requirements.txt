@@ -1,20 +1,26 @@
-# Offline Local AI Assistant -- Python dependencies
+# ==============================================================================
+# Offline Local AI Assistant — Python Dependencies
 #
-# Install with: pip install -r requirements.txt
-# (On systems requiring it: pip install -r requirements.txt --break-system-packages)
+# Install instructions:
+#   Standard:           pip install -r requirements.txt
+#   System-managed:     pip install -r requirements.txt --break-system-packages
+# ==============================================================================
 
-# Core engine
-requests>=2.31.0
-pydantic>=2.5.0
+# Core Engine & Data Validation
+requests>=2.31.0, <3.0.0
+pydantic>=2.5.0, <3.0.0
 
-# FastAPI REST interface
-fastapi>=0.110.0
-uvicorn[standard]>=0.27.0
+# Vector Storage & Retrieval (RAG)
+chromadb>=0.4.22
 
-# Benchmarking / resource monitoring
-psutil>=5.9.0
-pynvml>=11.5.0          # NVIDIA GPU monitoring; safe to remain installed even without an NVIDIA GPU
+# API Server & REST Interface
+fastapi>=0.110.0, <1.0.0
+uvicorn[standard]>=0.27.0, <1.0.0
 
-# Charts
-matplotlib>=3.8.0
-numpy>=1.26.0
+# Hardware Profiling & Resource Monitoring
+psutil>=5.9.0, <6.0.0
+pynvml>=11.5.0          # Optional NVIDIA GPU monitoring; fallback-safe on non-NVIDIA systems
+
+# Data Analytics & Visualizations
+numpy>=1.26.0, <2.0.0
+matplotlib>=3.8.0, <4.0.0

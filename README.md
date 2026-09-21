@@ -1,217 +1,207 @@
-# Offline Local AI Assistant
+Offline Local AI Assistant
 
-A fully offline AI assistant built on [Ollama](https://ollama.com), serving small open-weight language models (3B-7B parameters) entirely on local hardware -- no internet connection, no API keys, no per-token cost, at inference time.
-
-**Models supported:** Llama 3.2 3B, Phi-4 Mini, Mistral 7B
-**Interfaces:** Command-Line Interface (CLI) and FastAPI REST API, both built on one shared inference engine
-**Includes:** a full benchmarking harness (Phases 1-4) that measures real performance/reliability data on your own hardware and auto-generates a professional Word report from it
+A production-grade, privacy-first local AI assistant running open-weight language models (3B–7B parameters) via [Ollama](https://ollama.com) — zero internet dependency, zero API keys, and zero per-token cost.
+The system features a decoupled backend architecture, on-device Retrieval-Augmented Generation (RAG), automated self-correcting structured output generation, and continuous hardware telemetry profiling.
 
 ---
 
-## Why this project
+# Key Capabilities
 
-Most "Ollama chatbot" demos stop at "it generates text." This project goes further by treating the assistant like a real piece of software:
-
-- **One engine, two interfaces.** `core/assistant.py` contains all inference logic. `cli.py` and `api.py` are thin presentation layers over it -- they cannot silently diverge in behavior, and either one can be deleted without touching the other.
-- **Structured output you can trust.** Small models are unreliable at strict JSON formatting. `generate_structured()` forces JSON output, validates it with Pydantic, and retries once with a corrective re-prompt before failing gracefully (never crashing, never silently passing through bad data).
-- **Benchmarks you can defend.** Every number in the final report comes from a runnable script that measures TTFT, tokens/sec, latency, RAM, CPU, and GPU usage on your own machine -- nothing is hand-typed or assumed.
+- **Shared Inference Core:** Centralized engine (`core/assistant.py`) serving both CLI and FastAPI interfaces without code drift.
+- **On-Device Document RAG:** Fully offline document indexing (PDF, TXT, MD, CSV) using ChromaDB and local ONNX embeddings (`all-MiniLM-L6-v2`).
+- **Self-Healing Structured Output:** Strict Pydantic JSON schema compliance with automated corrective re-prompting on malformed outputs.
+- **Hardware Telemetry & Profiling:** Non-blocking background sampling of CPU, RAM (RSS), and GPU (VRAM/utilization) alongside Time-To-First-Token (TTFT) and throughput (Tokens/sec).
+- **Automated Benchmarking Suite:** Four-phase evaluation framework assessing throughput, schema recovery, temperature entropy, and multi-domain reasoning.
+- **Interactive Dual Interface:** Fast terminal-based REPL chat and production-ready FastAPI REST gateway.
 
 ---
 
-## Project Structure
+## Architecture Overview
 
-```
+```text
 offline-ai-assistant/
 ├── core/
-│   ├── assistant.py          # Shared inference engine (the only place that talks to Ollama)
-│   ├── schemas.py            # Pydantic schemas for structured output + benchmark records
-│   └── resource_monitor.py   # Background RAM/CPU/GPU sampler used during benchmarking
-├── cli.py                    # Command-line interface
-├── api.py                    # FastAPI REST interface
+│   ├── assistant.py          # Core inference engine & Ollama HTTP client
+│   ├── schemas.py            # Shared Pydantic data contracts & schemas
+│   ├── rag.py                # ChromaDB vector store, chunking, and retrieval
+│   └── resource_monitor.py   # Background thread hardware telemetry (CPU, RAM, GPU)
+├── cli.py                    # Interactive terminal REPL & single-shot CLI
+├── rag_cli.py                # Document ingestion and grounded query CLI
+├── api.py                    # FastAPI REST server with CORS support
 ├── benchmarks/
-│   ├── run_benchmarks.py          # Phase 1: TTFT / TPS / latency / RAM / CPU / GPU per model
-│   ├── json_reliability.py        # Phase 2: structured-output success/retry/failure rates
-│   ├── temperature_experiments.py # Phase 3: consistency vs. temperature (0.0 / 0.5 / 0.7)
-│   ├── model_comparison.py        # Phase 4: 40-prompt standardized comparison study
-│   └── comparison_prompts.py      # The 40 standardized prompts used by Phase 4
+│   ├── run_benchmarks.py          # Latency, TTFT, TPS, and resource profiling
+│   ├── json_reliability.py        # Schema compliance and retry recovery evaluation
+│   ├── temperature_experiments.py # Output consistency and entropy analysis
+│   ├── model_comparison.py        # 40-prompt cross-model benchmark harness
+│   └── comparison_prompts.py      # Standardized 5-category evaluation dataset
 ├── charts/
-│   └── generate_charts.py    # Reads results/*.csv, generates all comparison charts (PNG)
-├── report/
-│   ├── build_report.js       # Generates the final Word report from real results/*.csv data
-│   ├── load_results.js       # Reads benchmark CSVs; returns null (not fake data) if missing
-│   └── doc_helpers.js        # Reusable docx-js building blocks (tables, headings, callouts)
-├── results/                   # Created at runtime: CSV/JSON benchmark outputs + charts/
-├── frontend/                   # React (Vite) chat UI + benchmark dashboard
-│   ├── src/components/         # ChatView, DashboardView, StatusStrip
-│   ├── src/lib/                 # api.js (FastAPI client), csv.js (CSV parsing)
-│   └── public/data/            # Synced copies of results/*.csv for the dashboard
-├── setup.sh                   # One-time setup: installs Ollama, pulls models, installs deps
-└── requirements.txt
+│   └── generate_charts.py    # Generates benchmark visualization figures (PNG)
+├── frontend/                 # React (Vite) chat and benchmarking dashboard
+├── results/                  # Runtime benchmark CSVs, JSON logs, and chart figures
+├── requirements.txt
+└── README.md
+
 ```
 
----
+Quick Start
 
-## Setup
+### 1. Prerequisites
 
-### 1. Install Ollama and pull the models
+Download and run Ollama from [ollama.com](https://ollama.com?utm_source=gemini). Pull your model of choice:
 
 ```bash
-chmod +x setup.sh
-./setup.sh
+ollama run llama3
+
 ```
 
-This installs Ollama (if not already installed), starts the server, and pulls all three models. On Windows, install Ollama manually from [ollama.com/download](https://ollama.com/download), then run:
+### 2. Environment Setup
+
+Clone the repository and set up a virtual environment:
 
 ```bash
-ollama pull llama3.2:3b
-ollama pull phi4-mini
-ollama pull mistral:7b
-```
+python -m venv venv
 
-### 2. Install Python dependencies
+# Windows
+.\venv\Scripts\activate
 
-```bash
+# Linux / macOS
+source venv/bin/activate
+
 pip install -r requirements.txt
-# or, if your system requires it:
-pip install -r requirements.txt --break-system-packages
-```
 
-### 3. Install Node dependencies (for report generation only)
-
-```bash
-cd report && npm install && cd ..
 ```
 
 ---
 
 ## Usage
 
-### CLI
+### 1. Interactive Terminal CLI
+
+Engage in a continuous terminal conversation or execute single-shot queries:
 
 ```bash
-# List locally available models
+# Check pulled local models
 python cli.py models
 
-# Plain text generation
-python cli.py chat --model llama3.2:3b --prompt "Explain recursion" --temperature 0.7
+# Start interactive chat session
+python cli.py chat --model llama3
 
-# Structured JSON generation (validated against the TaskSummary schema)
-python cli.py json --model mistral:7b --task "Summarize the key risks of autonomous AI agents."
+# Single-shot prompt
+python cli.py chat --model llama3 --prompt "Explain binary search in simple terms"
+
 ```
 
-### REST API
+### 2. Document RAG (Retrieval-Augmented Generation)
+
+Index domain documents locally and ask context-grounded questions:
+
+```bash
+# Index a local PDF or text file into ChromaDB
+python rag_cli.py index --file path/to/document.pdf
+
+# Query with grounded context
+python rag_cli.py ask --query "What are the main conclusions?" --model llama3
+
+# Compare with raw LLM generation (RAG bypassed)
+python rag_cli.py ask --query "What are the main conclusions?" --model llama3 --no-rag
+
+# Manage vector store
+python rag_cli.py list
+python rag_cli.py clear
+
+```
+
+### 3. Structured JSON Extraction
+
+Extract validated, schema-compliant JSON from natural language:
+
+```bash
+python cli.py json --model llama3 --task "Summarize: Zero-trust security continuously authenticates and authorizes every access request."
+
+```
+
+### 4. FastAPI REST Gateway
+
+Run the local HTTP server:
 
 ```bash
 uvicorn api:app --reload --port 8000
+
 ```
 
-Then visit **http://localhost:8000/docs** for interactive Swagger documentation, or call it directly:
+Interactive Swagger API documentation will be available at **http://localhost:8000/docs**.
 
-```bash
-curl -X POST http://localhost:8000/generate \
-  -H "Content-Type: application/json" \
-  -d '{"model": "llama3.2:3b", "prompt": "Explain recursion", "temperature": 0.7}'
+Key endpoints:
 
-curl -X POST http://localhost:8000/generate/structured \
-  -H "Content-Type: application/json" \
-  -d '{"model": "mistral:7b", "task": "Summarize: AI ethics covers bias, privacy, and accountability.", "temperature": 0.0}'
-```
+- `GET  /health` - Liveness and Ollama service connectivity check
+- `GET  /models` - List installed local models
+- `POST /generate` - Plain text streaming generation with latency metrics
+- `POST /generate/structured` - Pydantic-validated JSON generation
+- `POST /rag/index` - Ingest document into local vector database
+- `POST /rag/query` - Context-retrieved question answering
 
 ---
 
-## Running the Full Benchmark Suite
+## Benchmarking & Evaluation Suite
 
-Each phase is independent and can be run on its own, or all together:
+The benchmark suite profiles model efficiency and reliability on host hardware. Results are automatically saved to `results/`:
 
 ```bash
-# Phase 1: per-model performance (TTFT, TPS, latency, RAM, CPU, GPU)
+# 1. Performance & Hardware Profiling (TTFT, TPS, RAM, CPU, GPU)
 python -m benchmarks.run_benchmarks --runs 3
 
-# Phase 2: structured-output reliability (success / retry-rescue / failure rates)
+# 2. Structured JSON Output Reliability & Recovery
 python -m benchmarks.json_reliability --trials 5
 
-# Phase 3: temperature experiments (consistency vs. temperature, 3 fixed prompts)
+# 3. Output Consistency vs. Sampling Temperature
 python -m benchmarks.temperature_experiments --repeats 3
 
-# Phase 4: 40-prompt standardized model comparison study
+# 4. Multi-Task Comparative Study (Reasoning, Coding, Summary, JSON, Knowledge)
 python -m benchmarks.model_comparison
 
-# Generate all charts from the results above
+# 5. Generate Analytical Plots
 python -m charts.generate_charts
+
 ```
 
-All scripts accept `--models` to target a subset, e.g. `--models llama3.2:3b mistral:7b`.
+Generated plots (PNG) will be exported to `results/charts/`:
 
-### Manual step: quality scoring (Phase 4)
-
-Response *quality* (as opposed to speed) can't be measured automatically without a human rater or a judge-LLM, and this project intentionally has no external judge model dependency. After running `model_comparison.py`, open `results/phase4_quality_scoring_template.csv` and fill in the `quality_score_1_to_5` column by hand (1 = unusable, 5 = excellent) for each row. This is what turns the comparison study into defensible data.
+- `throughput_by_model.png` — Tokens/sec comparison across models
+- `latency_by_model.png` — End-to-end response time
+- `ram_usage_by_model.png` — Peak memory consumption (RSS)
+- `json_reliability.png` — First-attempt success vs. retry-rescue rates
+- `temperature_consistency.png` — Output similarity score across temperatures
 
 ---
 
-## Generating the Final Report
+## Frontend Dashboard (Optional)
 
-Once you've run whichever benchmark phases you want included:
-
-```bash
-cd report
-node build_report.js
-```
-
-This produces `report/Offline_AI_Assistant_Technical_Report.docx` -- a full Word document with:
-
-1. Executive Summary
-2. System Architecture
-3. Experimental Setup
-4. Benchmark Results (Phase 1)
-5. Temperature Analysis (Phase 3)
-6. Model Comparison (Phase 4)
-7. Reliability Testing (Phase 2)
-8. Conclusions
-9. Future Improvements
-
-**Honesty by design:** any section whose underlying benchmark hasn't been run yet renders a clearly marked "Data Pending" notice instead of invented numbers. Run more benchmark phases and re-run `build_report.js` to fill in more of the report with your own real, measured data.
-
-After opening the .docx in Word, select all (Ctrl+A) and press F9 (or right-click the Table of Contents and choose "Update Field") to populate the table of contents page numbers.
-
----
-
-## Frontend (optional, recommended for demos)
-
-A React dashboard lives in `frontend/` -- a chat UI over the FastAPI backend
-plus a benchmark dashboard that visualizes the real CSVs in `results/`.
-See `frontend/README.md` for setup and the CSV-sync step. Quick start:
+A React (Vite) interface is provided for visual chat and real-time benchmark visualization:
 
 ```bash
 cd frontend
 npm install
 npm run dev
+
 ```
 
-This needs `uvicorn api:app --reload --port 8000` running in another
-terminal (see "REST API" above) -- the frontend is a client to that API,
-it doesn't talk to Ollama directly.
+Open **http://localhost:5173** in your browser while `uvicorn api:app --port 8000` is running.
 
 ---
 
-## Engineering Notes (for interviews / write-ups)
+## Engineering Design Choices
 
-- **Why a shared core engine?** So the benchmarking harness exercises exactly the code path real users hit -- the numbers in the report are not measuring a simplified or separate path.
-- **Why retry exactly once on structured output?** Zero retries forfeits the largest reliability gain (a corrective, error-specific re-prompt recovers a meaningful fraction of first-attempt failures); unlimited retries risks unbounded latency on a persistently broken response. One retry captures most of the practically achievable gain for 3B-7B models.
-- **Why temperature=0.0 for structured output but higher elsewhere?** Determinism is a feature for anything consumed by downstream code (JSON, generated code); some randomness is desirable for open-ended conversational or creative generation. Phase 3's consistency-score data quantifies this trade-off rather than asserting it.
-- **Why is GPU monitoring optional/best-effort?** The resource monitor uses `pynvml` for NVIDIA GPUs and degrades gracefully (fields stay `None`, nothing crashes) on machines without an NVIDIA GPU, since the project is meant to run on a range of local hardware.
-
----
-
-## Future Improvements
-
-- **RAG integration** -- ground responses in specific documents instead of only parametric knowledge
-- **Local vector database** (Chroma / Qdrant / FAISS) -- fully offline document retrieval
-- **Voice input/output** -- local Whisper (STT) + local TTS for hands-free use
-- **Tool calling** -- extend the existing Pydantic validation layer to support function-call schemas
-- **Multi-agent workflows** -- chain a high-temperature planning step into a temperature=0.0 execution step
+- **Decoupled Engine Design:** Both CLI and REST gateways wrap `core/assistant.py`. This ensures benchmark numbers reflect real-world user paths without abstraction divergence.
+- **Single-Retry Corrective Prompting:** Small open-weight models (3B–7B) frequently output conversational preambles or markdown fences. Exactly one corrective retry containing the validation traceback recovers the vast majority of malformed payloads without incurring unbound latency.
+- **Dependency-Free Local Embeddings:** Instead of heavy PyTorch/Sentence-Transformers wheels, the RAG engine uses ChromaDB's native ONNX Runtime (`all-MiniLM-L6-v2`), eliminating missing Windows DLL issues while remaining 100% offline.
+- **Non-Blocking Telemetry:** Background sampling at 150ms intervals captures true transient peak RAM and VRAM allocations during token generation rather than quiescent post-inference baselines.
 
 ---
 
 ## License
 
-This project is provided as-is for educational, portfolio, and interview-preparation purposes.
+This project is created for educational and portfolio demonstration purposes.
+
+```
+
+```

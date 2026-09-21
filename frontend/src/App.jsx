@@ -1,9 +1,3 @@
-// src/App.jsx
-// =============
-// App shell: status strip (always visible) + two tabs, Chat and
-// Dashboard. Kept deliberately simple -- no router dependency needed
-// for two views.
-
 import { useState } from "react";
 import StatusStrip from "./components/StatusStrip";
 import ChatView from "./components/ChatView";
@@ -18,14 +12,17 @@ export default function App() {
       <StatusStrip />
 
       <nav className="tabs">
-        <button className={tab === "chat" ? "tab tab--active" : "tab"} onClick={() => setTab("chat")}>
-          chat
+        <button
+          className={`tab ${tab === "chat" ? "tab--active" : ""}`}
+          onClick={() => setTab("chat")}
+        >
+          Chat
         </button>
         <button
-          className={tab === "dashboard" ? "tab tab--active" : "tab"}
+          className={`tab ${tab === "dashboard" ? "tab--active" : ""}`}
           onClick={() => setTab("dashboard")}
         >
-          benchmark dashboard
+          Benchmark Dashboard
         </button>
       </nav>
 

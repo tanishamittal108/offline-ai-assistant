@@ -1,12 +1,3 @@
-// src/components/ChatView.jsx
-// ==============================
-// The primary interaction surface: send a prompt, pick a model and
-// temperature, optionally switch to "structured" mode (JSON output via
-// the Pydantic-validated /generate/structured endpoint). Every response
-// shows the real timing metrics returned by the backend (TTFT, TPS,
-// latency) inline -- these numbers are the same kind of data the
-// benchmarking suite produces, just surfaced live per-message.
-
 import { useEffect, useRef, useState } from "react";
 import { generate, generateStructured, listModels } from "../lib/api";
 
@@ -65,10 +56,13 @@ export default function ChatView() {
   useEffect(() => {
     listModels()
       .then((res) => {
-        setModels(res.models || []);
-        if (res.models?.length) setModel(res.models[0]);
+        const available = res?.models || [];
+        setModels(available);
+        if (available.length > 0) setModel(available[0]);
       })
-      .catch(() => {});
+      .catch((err) => {
+        console.error("Failed to fetch models:", err);
+      });
   }, []);
 
   useEffect(() => {
@@ -105,15 +99,15 @@ export default function ChatView() {
             model,
             text: res.text,
             metrics: {
-              ttft: res.ttft_seconds ? `${res.ttft_seconds.toFixed(2)}s` : "n/a",
-              tps: res.tokens_per_second ? `${res.tokens_per_second.toFixed(1)}/s` : "n/a",
-              latency: `${res.total_seconds.toFixed(2)}s`,
+              ttft: res.ttft_seconds ? `${Number(res.ttft_seconds).toFixed(2)}s` : "n/a",
+              tps: res.tokens_per_second ? `${Number(res.tokens_per_second).toFixed(1)}/s` : "n/a",
+              latency: `${Number(res.total_seconds).toFixed(2)}s`,
             },
           },
         ]);
       }
     } catch (err) {
-      setMessages((prev) => [...prev, { role: "assistant", error: err.message }]);
+      setMessages((prev) => [...prev, { role: "assistant", error: err.message || "Request failed" }]);
     } finally {
       setBusy(false);
     }
@@ -132,7 +126,7 @@ export default function ChatView() {
         <label className="control">
           <span className="control__label">model</span>
           <select value={model} onChange={(e) => setModel(e.target.value)} disabled={!models.length}>
-            {models.length === 0 && <option>no models found</option>}
+            {models.length === 0 && <option value="">no models found</option>}
             {models.map((m) => (
               <option key={m} value={m}>
                 {m}
@@ -166,13 +160,11 @@ export default function ChatView() {
         {messages.length === 0 && (
           <div className="chat-log__empty">
             <p>
-              Send a prompt to {model || "a model"}. Responses stream from your local Ollama
-              server -- nothing leaves this machine.
+              Send a prompt to {model || "a model"}. Inference is executed locally via Ollama.
             </p>
             {structuredMode && (
               <p className="chat-log__hint">
-                Structured mode validates output against a Pydantic schema and retries once on
-                failure -- try a summarization or sentiment task.
+                Structured mode enforces Pydantic schema validation with automatic corrective re-prompts on failure.
               </p>
             )}
           </div>
@@ -188,7 +180,7 @@ export default function ChatView() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={structuredMode ? "Describe a task to summarize or analyze..." : "Ask something..."}
+          placeholder={structuredMode ? "Describe a task to extract structured JSON..." : "Ask something..."}
           rows={2}
         />
         <button onClick={handleSend} disabled={busy || !input.trim() || !model}>
